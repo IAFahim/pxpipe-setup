@@ -28,17 +28,17 @@ Only CLIs that are **actually installed** on the machine get `p*` aliases/shims 
 
 > **Note on other CLIs (e.g. `devin`, `mcode`):** Tools whose backends use proprietary non-Anthropic/OpenAI/Google wire protocols or unsupported models (`devin` → `api.devin.ai`, `mcode` → MiniMax M3) are intentionally left untouched because `pxpipe` cannot transform their traffic.
 
-### Multi-Account Claude Code (`cdev`/`pcdev`, `cvex`/`pcvex`, `cpro`/`pcpro`)
+### Multi-Account Claude Code (`claude-dev`/`pclaude-dev`, `claude-vex`/`pclaude-vex`, `claude-pro`/`pclaude-pro`)
 
 When `claude` is installed, the installer also sets up isolated aliases for three Claude accounts plus the `claude-accounts` helper:
 
 | Account | Direct Alias (no pxpipe) | `pxpipe` Alias (cost-saving) | Default Flags Added |
 | --- | --- | --- | --- |
-| `dev` | `cdev` | `pcdev` | `--dangerously-skip-permissions` |
-| `vex` | `cvex` | `pcvex` | `--dangerously-skip-permissions` |
-| `pro` | `cpro` | `pcpro` | `--dangerously-skip-permissions` |
+| `dev` | `claude-dev` | `pclaude-dev` | `--dangerously-skip-permissions` |
+| `vex` | `claude-vex` | `pclaude-vex` | `--dangerously-skip-permissions` |
+| `pro` | `claude-pro` | `pclaude-pro` | `--dangerously-skip-permissions` |
 
-- **Per-PC default binding**: On each machine, whichever account is already logged in at `~/.claude` stays there untouched (`CLAUDE_CONFIG_DIR` is kept unset so Claude continues reading `~/.claude.json`), while the other two accounts use isolated directories under `~/.claude-profiles/<name>`. The binding is stored locally per machine in `~/.config/pxpipe-setup/claude-accounts.local.json`.
+- **Per-PC default binding**: On each machine, the login already at `~/.claude` becomes `vex` (set by `defaultClaudeAccount` in [`config/claude-accounts.json`](config/claude-accounts.json)) and stays there untouched (`CLAUDE_CONFIG_DIR` is kept unset so Claude continues reading `~/.claude.json`), while the other two accounts use isolated directories under `~/.claude-profiles/<name>`. The binding is stored locally per machine in `~/.config/pxpipe-setup/claude-accounts.local.json`.
 - **Settings**: `~/.claude/settings.json` is copied into newly created `~/.claude-profiles/<name>/settings.json` automatically; run `claude-accounts sync-settings --force` any time to re-sync settings.
 
 Quick setup commands on a new PC:
@@ -66,10 +66,16 @@ You can toggle any model live in the dashboard at <http://127.0.0.1:47821/>.
 
 ## Linux Install (Omarchy / Arch / Ubuntu / etc.)
 
+Needs `git`, Node.js (>= 22.15 recommended) with `npm`, and [Claude Code](https://code.claude.com/docs/en/setup).
+
 ```bash
 git clone https://github.com/IAFahim/pxpipe-setup.git ~/GitHub/pxpipe-setup
 bash ~/GitHub/pxpipe-setup/linux/install.sh
 ```
+
+Then open a new shell and sign in to the other accounts with `claude-accounts login all`.
+
+To also sync Claude's memory from a private repository, sign in with `gh auth login` first and add `--memory-repo <owner/name>` to the install command.
 
 Then open a new shell (or `source ~/.bashrc`) and run `pagy`, `pclaude`, `pcodex`, or `pomp`.
 

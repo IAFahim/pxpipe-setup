@@ -52,6 +52,7 @@ function loadManifest(paths) {
   return {
     profilesDir: data.profilesDir || ".claude-profiles",
     accounts: data.accounts,
+    defaultClaudeAccount: data.defaultClaudeAccount || null,
   };
 }
 
@@ -282,6 +283,10 @@ function probeDefaultAuthDirect(paths, claudeBin) {
 }
 
 function detectDefaultAccount(manifest, defaultInfo) {
+  // A configured default wins over guessing from the email address.
+  const preferred = resolveAccount(manifest, manifest.defaultClaudeAccount);
+  if (preferred) return preferred.name;
+
   const email = (defaultInfo?.email || "").trim().toLowerCase();
   const displayName = (defaultInfo?.displayName || "").trim().toLowerCase();
   if (!email && !displayName) return null;
@@ -585,7 +590,7 @@ function printStatusTable(manifest, localConfig, paths, asJson = false) {
       : "logged out";
     const settingsTag = r.settingsExists ? "settings: ok" : "settings: missing";
     console.log(
-      `  ${r.name.padEnd(4)} | ${r.alias.padEnd(4)} / ${r.pxpipeAlias.padEnd(5)} | ${auth} | ${settingsTag} | ${binding}`,
+      `  ${r.name.padEnd(4)} | ${r.alias.padEnd(10)} / ${r.pxpipeAlias.padEnd(11)} | ${auth} | ${settingsTag} | ${binding}`,
     );
   }
   return 0;
@@ -781,7 +786,7 @@ function cmdAutoInit(manifest, paths, args) {
     saveLocalConfig(paths, detected);
     localConfig = loadLocalConfig(paths);
     if (detected) {
-      note = `auto-bound default ~/.claude -> '${detected}' (${defaultInfo.email || defaultInfo.displayName})`;
+      note = `bound default ~/.claude -> '${detected}' (${defaultInfo.email || defaultInfo.displayName || "not logged in yet"})`;
     } else {
       note = defaultInfo.email
         ? `could not auto-match '${defaultInfo.email}' to dev/vex/pro; run 'claude-accounts setup'`
@@ -895,7 +900,7 @@ Commands:
   logout <dev|vex|pro>                Sign out of an account
   sync-settings [--from <src>]        Copy settings.json across profiles (default: ~/.claude)
                 [--force]
-  run [--pxpipe] <dev|vex|pro> [...]  Launch Claude (aliases: cdev/cvex/cpro, pcdev/pcvex/pcpro)
+  run [--pxpipe] <dev|vex|pro> [...]  Launch Claude (aliases: claude-dev/claude-vex/claude-pro, pclaude-dev/pclaude-vex/pclaude-pro)
   help                                Show this help`);
   return 0;
 }

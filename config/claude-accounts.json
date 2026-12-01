@@ -1,22 +1,23 @@
 {
   "profilesDir": ".claude-profiles",
+  "defaultClaudeAccount": "vex",
   "accounts": [
     {
       "name": "dev",
-      "alias": "cdev",
-      "pxpipeAlias": "pcdev",
+      "alias": "claude-dev",
+      "pxpipeAlias": "pclaude-dev",
       "matchTokens": ["dev"]
     },
     {
       "name": "vex",
-      "alias": "cvex",
-      "pxpipeAlias": "pcvex",
+      "alias": "claude-vex",
+      "pxpipeAlias": "pclaude-vex",
       "matchTokens": ["vex"]
     },
     {
       "name": "pro",
-      "alias": "cpro",
-      "pxpipeAlias": "pcpro",
+      "alias": "claude-pro",
+      "pxpipeAlias": "pclaude-pro",
       "matchTokens": ["pro"]
     }
   ]
