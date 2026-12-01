@@ -1,0 +1,43 @@
+name: linux-install
+on:
+  push:
+  pull_request:
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Add a stand-in claude CLI
+        run: |
+          mkdir -p "$HOME/stub"
+          cat > "$HOME/stub/claude" <<'STUB'
+          #!/usr/bin/env bash
+          if [[ "$1 $2" == "auth status" ]]; then
+            echo '{"loggedIn":true,"email":"someone.dev@example.com"}'
+          else
+            echo "claude-stub CONFIG=${CLAUDE_CONFIG_DIR:-default} ARGS=$*"
+          fi
+          STUB
+          chmod +x "$HOME/stub/claude"
+          echo "$HOME/stub" >> "$GITHUB_PATH"
+          touch "$HOME/.bashrc"
+      - name: Install twice (must be repeatable)
+        run: |
+          bash linux/install.sh
+          bash linux/install.sh
+      - name: Check commands and account binding
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.local/bin:$PATH"
+          for c in pclaude claude-dev claude-vex claude-pro pclaude-dev pclaude-vex pclaude-pro; do
+            command -v "$c"
+          done
+          claude-vex hi | grep -F 'CONFIG=default ARGS=--dangerously-skip-permissions hi'
+          claude-dev hi | grep -F "CONFIG=$HOME/.claude-profiles/dev"
+          claude-pro hi | grep -F "CONFIG=$HOME/.claude-profiles/pro"
+          # a fresh interactive shell must get the aliases
+          bash -ic 'type claude-vex pclaude-vex'
+          test "$(grep -c '>>> pxpipe-setup >>>' "$HOME/.bashrc")" = 1
